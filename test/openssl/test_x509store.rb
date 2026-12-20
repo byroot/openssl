@@ -423,6 +423,15 @@ class OpenSSL::TestX509Store < OpenSSL::TestCase
     assert_raise(NoMethodError) { ctx.dup }
   end
 
+  def test_store_context_initialize_failure
+    assert_separately(["-ropenssl"], <<~"end;")
+      ctx = OpenSSL::X509::StoreContext.allocate
+      assert_raise(TypeError) { ctx.send(:initialize, Object.new) }
+      assert_raise(RuntimeError) { ctx.flags = 1 }
+      assert_raise(RuntimeError) { ctx.time = Time.now }
+    end;
+  end
+
   def test_flags_clear
     store = OpenSSL::X509::Store.new
     assert_equal(0, store.flags)

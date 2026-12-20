@@ -630,11 +630,6 @@ ossl_x509stctx_initialize(int argc, VALUE *argv, VALUE self)
     rb_scan_args(argc, argv, "12", &store, &cert, &chain);
     ossl_want_uninitialized(self, &ossl_x509stctx_type);
 
-    ctx = X509_STORE_CTX_new();
-    if (!ctx)
-        ossl_raise(eX509StoreError, "X509_STORE_CTX_new");
-    ossl_initialize_data(self, &ossl_x509stctx_type, ctx);
-
     GetX509Store(store, x509st);
     if (!NIL_P(cert))
         x509 = DupX509CertPtr(cert); /* NEED TO DUP */
@@ -645,11 +640,19 @@ ossl_x509stctx_initialize(int argc, VALUE *argv, VALUE self)
             rb_jump_tag(state);
         }
     }
+    ctx = X509_STORE_CTX_new();
+    if (!ctx) {
+        X509_free(x509);
+        sk_X509_pop_free(x509s, X509_free);
+        ossl_raise(eX509StoreError, "X509_STORE_CTX_new");
+    }
     if (X509_STORE_CTX_init(ctx, x509st, x509, x509s) != 1){
+        X509_STORE_CTX_free(ctx);
         X509_free(x509);
         sk_X509_pop_free(x509s, X509_free);
         ossl_raise(eX509StoreError, "X509_STORE_CTX_init");
     }
+    ossl_initialize_data(self, &ossl_x509stctx_type, ctx);
     rb_ivar_set(self, id_store, store);
     rb_iv_set(self, "@verify_callback", rb_iv_get(store, "@verify_callback"));
     rb_iv_set(self, "@cert", cert);
