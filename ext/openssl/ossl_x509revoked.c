@@ -86,7 +86,7 @@ ossl_x509revoked_initialize(int argc, VALUE *argv, VALUE self)
     rev = X509_REVOKED_new();
     if (!rev)
         ossl_raise(eX509RevError, "X509_REVOKED_new");
-    RTYPEDDATA_DATA(self) = rev;
+    ossl_initialize_data(self, &ossl_x509rev_type, rev);
 
     return self;
 }
@@ -103,7 +103,7 @@ ossl_x509revoked_initialize_copy(VALUE self, VALUE other)
     rev_new = X509_REVOKED_dup(rev_other);
     if (!rev_new)
         ossl_raise(eX509RevError, "X509_REVOKED_dup");
-    RTYPEDDATA_DATA(self) = rev_new;
+    ossl_initialize_data(self, &ossl_x509rev_type, rev_new);
 
     return self;
 }

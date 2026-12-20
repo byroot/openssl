@@ -639,7 +639,7 @@ ossl_pkey_initialize_copy(VALUE self, VALUE other)
         pkey = EVP_PKEY_dup(pkey_other);
         if (!pkey)
             ossl_raise(ePKeyError, "EVP_PKEY_dup");
-        RTYPEDDATA_DATA(self) = pkey;
+        ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
     }
     return self;
 }

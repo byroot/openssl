@@ -136,7 +136,7 @@ ossl_ts_req_initialize(int argc, VALUE *argv, VALUE self)
         req = TS_REQ_new();
         if (!req)
             ossl_raise(eTimestampError, "TS_REQ_new");
-        RTYPEDDATA_DATA(self) = req;
+        ossl_initialize_data(self, &ossl_ts_req_type, req);
 
         /* Defaults */
         if (!TS_REQ_set_version(req, 1))
@@ -155,7 +155,7 @@ ossl_ts_req_initialize(int argc, VALUE *argv, VALUE self)
         ossl_raise(eTimestampError,
                    "Error when decoding the timestamp request");
     }
-    RTYPEDDATA_DATA(self) = req;
+    ossl_initialize_data(self, &ossl_ts_req_type, req);
 
     return self;
 }
@@ -499,7 +499,7 @@ ossl_ts_resp_initialize(VALUE self, VALUE der)
         ossl_raise(eTimestampError,
                    "Error when decoding the timestamp response");
     }
-    RTYPEDDATA_DATA(self) = resp;
+    ossl_initialize_data(self, &ossl_ts_resp_type, resp);
 
     return self;
 }
@@ -854,7 +854,7 @@ ossl_ts_token_info_initialize(VALUE self, VALUE der)
         ossl_raise(eTimestampError,
                    "Error when decoding the timestamp token info");
     }
-    RTYPEDDATA_DATA(self) = info;
+    ossl_initialize_data(self, &ossl_ts_token_info_type, info);
 
     return self;
 }

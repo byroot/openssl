@@ -266,14 +266,14 @@ ossl_x509ext_initialize(int argc, VALUE *argv, VALUE self)
         ext = d2i_X509_EXTENSION(NULL, &p, rb_len2long(RSTRING_LEN(oid)));
         if (!ext)
             ossl_raise(eX509ExtError, "d2i_X509_EXTENSION");
-        RTYPEDDATA_DATA(self) = ext;
+        ossl_initialize_data(self, &ossl_x509ext_type, ext);
         return self;
     }
 
     ext = X509_EXTENSION_new();
     if (!ext)
         ossl_raise(eX509ExtError, "X509_EXTENSION_new");
-    RTYPEDDATA_DATA(self) = ext;
+    ossl_initialize_data(self, &ossl_x509ext_type, ext);
 
     rb_funcall(self, rb_intern("oid="), 1, oid);
     rb_funcall(self, rb_intern("value="), 1, value);
@@ -294,7 +294,7 @@ ossl_x509ext_initialize_copy(VALUE self, VALUE other)
     ext_new = X509_EXTENSION_dup(ext_other);
     if (!ext_new)
         ossl_raise(eX509ExtError, "X509_EXTENSION_dup");
-    RTYPEDDATA_DATA(self) = ext_new;
+    ossl_initialize_data(self, &ossl_x509ext_type, ext_new);
 
     return self;
 }

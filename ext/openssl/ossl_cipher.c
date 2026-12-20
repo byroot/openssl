@@ -15,7 +15,7 @@
     (ctx) = EVP_CIPHER_CTX_new(); \
     if (!(ctx)) \
         ossl_raise(rb_eRuntimeError, NULL); \
-    RTYPEDDATA_DATA(obj) = (ctx); \
+    ossl_initialize_data((obj), &ossl_cipher_type, (ctx)); \
 } while (0)
 #define GetCipher(obj, ctx) do { \
     TypedData_Get_Struct((obj), EVP_CIPHER_CTX, &ossl_cipher_type, (ctx)); \

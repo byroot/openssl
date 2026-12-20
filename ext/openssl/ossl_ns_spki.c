@@ -71,7 +71,7 @@ ossl_spki_initialize(int argc, VALUE *argv, VALUE self)
         spki = NETSCAPE_SPKI_new();
         if (!spki)
             ossl_raise(eSPKIError, "NETSCAPE_SPKI_new");
-        RTYPEDDATA_DATA(self) = spki;
+        ossl_initialize_data(self, &ossl_netscape_spki_type, spki);
         return self;
     }
     StringValue(buffer);
@@ -82,7 +82,7 @@ ossl_spki_initialize(int argc, VALUE *argv, VALUE self)
         if (!spki)
             ossl_raise(eSPKIError, "d2i_NETSCAPE_SPKI");
     }
-    RTYPEDDATA_DATA(self) = spki;
+    ossl_initialize_data(self, &ossl_netscape_spki_type, spki);
 
     return self;
 }

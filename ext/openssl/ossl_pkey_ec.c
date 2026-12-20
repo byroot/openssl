@@ -177,7 +177,7 @@ static VALUE ossl_ec_key_initialize(int argc, VALUE *argv, VALUE self)
         EVP_PKEY_free(pkey);
         rb_raise(ePKeyError, "incorrect pkey type: %s", OBJ_nid2sn(type));
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
     return self;
 
   legacy:
@@ -187,7 +187,7 @@ static VALUE ossl_ec_key_initialize(int argc, VALUE *argv, VALUE self)
         EC_KEY_free(ec);
         ossl_raise(ePKeyError, "EVP_PKEY_assign_EC_KEY");
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
     return self;
 }
 
@@ -212,7 +212,7 @@ ossl_ec_key_initialize_copy(VALUE self, VALUE other)
         EC_KEY_free(ec_new);
         ossl_raise(ePKeyError, "EVP_PKEY_assign_EC_KEY");
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
 
     return self;
 }
@@ -702,7 +702,7 @@ static VALUE ossl_ec_group_initialize(int argc, VALUE *argv, VALUE self)
     }
 
     ASSUME(group);
-    RTYPEDDATA_DATA(self) = group;
+    ossl_initialize_data(self, &ossl_ec_group_type, group);
 
     return self;
 }
@@ -719,7 +719,7 @@ ossl_ec_group_initialize_copy(VALUE self, VALUE other)
     group_new = EC_GROUP_dup(group);
     if (!group_new)
         ossl_raise(eEC_GROUP, "EC_GROUP_dup");
-    RTYPEDDATA_DATA(self) = group_new;
+    ossl_initialize_data(self, &ossl_ec_group_type, group_new);
 
     return self;
 }
@@ -1248,7 +1248,7 @@ static VALUE ossl_ec_point_initialize(int argc, VALUE *argv, VALUE self)
         }
     }
 
-    RTYPEDDATA_DATA(self) = point;
+    ossl_initialize_data(self, &ossl_ec_point_type, point);
     rb_ivar_set(self, id_i_group, group_v);
 
     return self;
@@ -1271,7 +1271,7 @@ ossl_ec_point_initialize_copy(VALUE self, VALUE other)
     point_new = EC_POINT_dup(point, group);
     if (!point_new)
         ossl_raise(eEC_POINT, "EC_POINT_dup");
-    RTYPEDDATA_DATA(self) = point_new;
+    ossl_initialize_data(self, &ossl_ec_point_type, point_new);
     rb_ivar_set(self, id_i_group, group_v);
 
     return self;

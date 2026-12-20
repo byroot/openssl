@@ -137,7 +137,7 @@ ossl_hpke_ctx_new_sender(VALUE self, VALUE suite)
         ossl_raise(eHPKEError, "could not create ctx");
     }
 
-    RTYPEDDATA_DATA(self) = data;
+    ossl_initialize_data(self, &ossl_hpke_ctx_type, data);
     return self;
 }
 
@@ -170,7 +170,7 @@ ossl_hpke_ctx_new_receiver(VALUE self, VALUE suite)
         ossl_raise(eHPKEError, "could not create ctx");
     }
 
-    RTYPEDDATA_DATA(self) = data;
+    ossl_initialize_data(self, &ossl_hpke_ctx_type, data);
     return self;
 }
 
@@ -401,7 +401,7 @@ ossl_hpke_suite_initialize(VALUE self, VALUE kem, VALUE kdf, VALUE aead)
 
     suite = ALLOC(OSSL_HPKE_SUITE);
     *suite = tmp;
-    RTYPEDDATA_DATA(self) = suite;
+    ossl_initialize_data(self, &ossl_hpke_suite_type, suite);
 
     /*
      * A Suite is immutable: its algorithm IDs never change, and they are

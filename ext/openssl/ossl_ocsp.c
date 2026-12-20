@@ -149,7 +149,7 @@ ossl_ocspreq_initialize_copy(VALUE self, VALUE other)
     req_new = ASN1_item_dup(ASN1_ITEM_rptr(OCSP_REQUEST), req);
     if (!req_new)
         ossl_raise(eOCSPError, "ASN1_item_dup");
-    RTYPEDDATA_DATA(self) = req_new;
+    ossl_initialize_data(self, &ossl_ocsp_request_type, req_new);
 
     return self;
 }
@@ -185,7 +185,7 @@ ossl_ocspreq_initialize(int argc, VALUE *argv, VALUE self)
         if (!req_new)
             ossl_raise(eOCSPError, "d2i_OCSP_REQUEST");
     }
-    RTYPEDDATA_DATA(self) = req_new;
+    ossl_initialize_data(self, &ossl_ocsp_request_type, req_new);
 
     return self;
 }
@@ -485,7 +485,7 @@ ossl_ocspres_initialize_copy(VALUE self, VALUE other)
     res_new = ASN1_item_dup(ASN1_ITEM_rptr(OCSP_RESPONSE), res);
     if (!res_new)
         ossl_raise(eOCSPError, "ASN1_item_dup");
-    RTYPEDDATA_DATA(self) = res_new;
+    ossl_initialize_data(self, &ossl_ocsp_response_type, res_new);
 
     return self;
 }
@@ -521,7 +521,7 @@ ossl_ocspres_initialize(int argc, VALUE *argv, VALUE self)
         if (!res_new)
             ossl_raise(eOCSPError, "d2i_OCSP_RESPONSE");
     }
-    RTYPEDDATA_DATA(self) = res_new;
+    ossl_initialize_data(self, &ossl_ocsp_response_type, res_new);
 
     return self;
 }
@@ -637,7 +637,7 @@ ossl_ocspbres_initialize_copy(VALUE self, VALUE other)
     bs_new = ASN1_item_dup(ASN1_ITEM_rptr(OCSP_BASICRESP), bs);
     if (!bs_new)
         ossl_raise(eOCSPError, "ASN1_item_dup");
-    RTYPEDDATA_DATA(self) = bs_new;
+    ossl_initialize_data(self, &ossl_ocsp_basicresp_type, bs_new);
 
     return self;
 }
@@ -672,7 +672,7 @@ ossl_ocspbres_initialize(int argc, VALUE *argv, VALUE self)
         if (!bs_new)
             ossl_raise(eOCSPError, "d2i_OCSP_BASICRESP");
     }
-    RTYPEDDATA_DATA(self) = bs_new;
+    ossl_initialize_data(self, &ossl_ocsp_basicresp_type, bs_new);
     return self;
 }
 
@@ -1090,7 +1090,7 @@ ossl_ocspsres_initialize(VALUE self, VALUE arg)
     sres_new = d2i_OCSP_SINGLERESP(NULL, &p, rb_len2long(RSTRING_LEN(arg)));
     if (!sres_new)
         ossl_raise(eOCSPError, "d2i_OCSP_SINGLERESP");
-    RTYPEDDATA_DATA(self) = sres_new;
+    ossl_initialize_data(self, &ossl_ocsp_singleresp_type, sres_new);
 
     return self;
 }
@@ -1107,7 +1107,7 @@ ossl_ocspsres_initialize_copy(VALUE self, VALUE other)
     sres_new = ASN1_item_dup(ASN1_ITEM_rptr(OCSP_SINGLERESP), sres);
     if (!sres_new)
         ossl_raise(eOCSPError, "ASN1_item_dup");
-    RTYPEDDATA_DATA(self) = sres_new;
+    ossl_initialize_data(self, &ossl_ocsp_singleresp_type, sres_new);
 
     return self;
 }
@@ -1354,7 +1354,7 @@ ossl_ocspcid_initialize_copy(VALUE self, VALUE other)
     cid_new = OCSP_CERTID_dup(cid);
     if (!cid_new)
         ossl_raise(eOCSPError, "OCSP_CERTID_dup");
-    RTYPEDDATA_DATA(self) = cid_new;
+    ossl_initialize_data(self, &ossl_ocsp_certid_type, cid_new);
 
     return self;
 }
@@ -1405,7 +1405,7 @@ ossl_ocspcid_initialize(int argc, VALUE *argv, VALUE self)
         if (!newid)
             ossl_raise(eOCSPError, "OCSP_cert_to_id");
     }
-    RTYPEDDATA_DATA(self) = newid;
+    ossl_initialize_data(self, &ossl_ocsp_certid_type, newid);
 
     return self;
 }

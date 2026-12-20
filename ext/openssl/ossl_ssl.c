@@ -1959,7 +1959,7 @@ ossl_ssl_initialize(int argc, VALUE *argv, VALUE self)
     ssl = SSL_new(ctx);
     if (!ssl)
         ossl_raise(eSSLError, NULL);
-    RTYPEDDATA_DATA(self) = ssl;
+    ossl_initialize_data(self, &ossl_ssl_type, ssl);
 
     if (!SSL_set_ex_data(ssl, ossl_ssl_ex_ptr_idx, (void *)self))
         ossl_raise(eSSLError, "SSL_set_ex_data");

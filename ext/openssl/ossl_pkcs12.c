@@ -58,7 +58,7 @@ ossl_pkcs12_initialize_copy(VALUE self, VALUE other)
                        p12);
     if (!p12_new)
         ossl_raise(ePKCS12Error, "ASN1_dup");
-    RTYPEDDATA_DATA(self) = p12_new;
+    ossl_initialize_data(self, &ossl_pkcs12_type, p12_new);
 
     return self;
 }
@@ -189,7 +189,7 @@ ossl_pkcs12_initialize(int argc, VALUE *argv, VALUE self)
         p12 = PKCS12_new();
         if (!p12)
             ossl_raise(ePKCS12Error, "PKCS12_new");
-        RTYPEDDATA_DATA(self) = p12;
+        ossl_initialize_data(self, &ossl_pkcs12_type, p12);
         return self;
     }
     passphrase = NIL_P(pass) ? NULL : StringValueCStr(pass);
@@ -198,7 +198,7 @@ ossl_pkcs12_initialize(int argc, VALUE *argv, VALUE self)
     BIO_free(in);
     if (!p12)
         ossl_raise(ePKCS12Error, "d2i_PKCS12_bio");
-    RTYPEDDATA_DATA(self) = p12;
+    ossl_initialize_data(self, &ossl_pkcs12_type, p12);
 
     pkey = cert = ca = Qnil;
     if (!PKCS12_parse(p12, passphrase, &key, &x509, &x509s))

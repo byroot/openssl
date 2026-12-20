@@ -63,7 +63,7 @@ ossl_ssl_session_initialize(VALUE self, VALUE arg1)
             ossl_raise(rb_eArgError, "unknown type");
     }
 
-    RTYPEDDATA_DATA(self) = ctx;
+    ossl_initialize_data(self, &ossl_ssl_session_type, ctx);
 
     return self;
 }
@@ -82,7 +82,7 @@ ossl_ssl_session_initialize_copy(VALUE self, VALUE other)
     if (!sess_new)
         ossl_raise(eSSLSession, "ASN1_dup");
 
-    RTYPEDDATA_DATA(self) = sess_new;
+    ossl_initialize_data(self, &ossl_ssl_session_type, sess_new);
 
     return self;
 }

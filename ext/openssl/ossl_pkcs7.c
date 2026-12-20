@@ -356,7 +356,7 @@ ossl_pkcs7_initialize(int argc, VALUE *argv, VALUE self)
         p7 = PKCS7_new();
         if (!p7)
             ossl_raise(ePKCS7Error, "PKCS7_new");
-        RTYPEDDATA_DATA(self) = p7;
+        ossl_initialize_data(self, &ossl_pkcs7_type, p7);
         return self;
     }
     arg = ossl_to_der_if_possible(arg);
@@ -374,7 +374,7 @@ ossl_pkcs7_initialize(int argc, VALUE *argv, VALUE self)
         ossl_raise(ePKCS7Error, "No content in PKCS7");
     }
 
-    RTYPEDDATA_DATA(self) = p7;
+    ossl_initialize_data(self, &ossl_pkcs7_type, p7);
     ossl_pkcs7_set_data(self, Qnil);
     ossl_pkcs7_set_err_string(self, Qnil);
 
@@ -393,7 +393,7 @@ ossl_pkcs7_copy(VALUE self, VALUE other)
     pkcs7 = PKCS7_dup(b);
     if (!pkcs7)
         ossl_raise(ePKCS7Error, "PKCS7_dup");
-    RTYPEDDATA_DATA(self) = pkcs7;
+    ossl_initialize_data(self, &ossl_pkcs7_type, pkcs7);
 
     return self;
 }
@@ -953,7 +953,7 @@ ossl_pkcs7si_initialize(VALUE self, VALUE cert, VALUE key, VALUE digest)
     p7si = PKCS7_SIGNER_INFO_new();
     if (!p7si)
         ossl_raise(ePKCS7Error, "PKCS7_SIGNER_INFO_new");
-    RTYPEDDATA_DATA(self) = p7si;
+    ossl_initialize_data(self, &ossl_pkcs7_signer_info_type, p7si);
 
     if (PKCS7_SIGNER_INFO_set(p7si, x509, pkey, md) <= 0)
         ossl_raise(ePKCS7Error, "PKCS7_SIGNER_INFO_set");
@@ -1026,7 +1026,7 @@ ossl_pkcs7ri_initialize(VALUE self, VALUE cert)
     p7ri = PKCS7_RECIP_INFO_new();
     if (!p7ri)
         ossl_raise(ePKCS7Error, "PKCS7_RECIP_INFO_new");
-    RTYPEDDATA_DATA(self) = p7ri;
+    ossl_initialize_data(self, &ossl_pkcs7_recip_info_type, p7ri);
 
     if (PKCS7_RECIP_INFO_set(p7ri, x509) <= 0) {
         ossl_raise(ePKCS7Error, NULL);

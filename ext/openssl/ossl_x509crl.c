@@ -84,7 +84,7 @@ ossl_x509crl_initialize(int argc, VALUE *argv, VALUE self)
         crl = X509_CRL_new();
         if (!crl)
             ossl_raise(eX509CRLError, "X509_CRL_new");
-        RTYPEDDATA_DATA(self) = crl;
+        ossl_initialize_data(self, &ossl_x509crl_type, crl);
         return self;
     }
     arg = ossl_to_der_if_possible(arg);
@@ -97,7 +97,7 @@ ossl_x509crl_initialize(int argc, VALUE *argv, VALUE self)
     BIO_free(in);
     if (!crl)
         ossl_raise(eX509CRLError, "PEM_read_bio_X509_CRL");
-    RTYPEDDATA_DATA(self) = crl;
+    ossl_initialize_data(self, &ossl_x509crl_type, crl);
 
     return self;
 }
@@ -113,7 +113,7 @@ ossl_x509crl_copy(VALUE self, VALUE other)
     if (!(crl = X509_CRL_dup(b))) {
         ossl_raise(eX509CRLError, NULL);
     }
-    RTYPEDDATA_DATA(self) = crl;
+    ossl_initialize_data(self, &ossl_x509crl_type, crl);
 
     return self;
 }

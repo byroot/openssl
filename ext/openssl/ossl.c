@@ -351,6 +351,21 @@ ossl_want_uninitialized(VALUE self, const rb_data_type_t *type)
 }
 
 /*
+ * Stores ptr into self, which ossl_want_uninitialized() has accepted earlier.
+ * Ruby code run since then may have initialized or frozen self, in which case
+ * ptr is freed instead.
+ */
+void
+ossl_initialize_data(VALUE self, const rb_data_type_t *type, void *ptr)
+{
+    if (RTYPEDDATA_DATA(self) || OBJ_FROZEN(self)) {
+        type->function.dfree(ptr);
+        ossl_want_uninitialized(self, type);
+    }
+    RTYPEDDATA_DATA(self) = ptr;
+}
+
+/*
  * Convert to DER string
  */
 static ID ossl_s_to_der;

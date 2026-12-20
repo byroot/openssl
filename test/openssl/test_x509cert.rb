@@ -22,6 +22,20 @@ class OpenSSL::TestX509Certificate < OpenSSL::TestCase
     }
   end
 
+  def test_initialize_reentrant
+    der = issue_cert(@ca, @rsa1, 1, [], nil, nil).to_der
+    cert = OpenSSL::X509::Certificate.allocate
+    arg = Object.new
+    arg.define_singleton_method(:to_der) {
+      cert.__send__(:initialize, der)
+      der
+    }
+    assert_raise_with_message(TypeError, /already initialized/) {
+      cert.__send__(:initialize, arg)
+    }
+    assert_equal(der, cert.to_der)
+  end
+
   def test_public_key
     exts = [
       ["basicConstraints","CA:TRUE",true],

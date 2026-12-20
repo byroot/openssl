@@ -133,7 +133,7 @@ ossl_x509name_initialize(int argc, VALUE *argv, VALUE self)
         X509_NAME *name = X509_NAME_new();
         if (!name)
             ossl_raise(eX509NameError, "X509_NAME_new");
-        RTYPEDDATA_DATA(self) = name;
+        ossl_initialize_data(self, &ossl_x509name_type, name);
 
         if (argc > 0) {
             if (NIL_P(template))
@@ -150,7 +150,7 @@ ossl_x509name_initialize(int argc, VALUE *argv, VALUE self)
     X509_NAME *name = d2i_X509_NAME(NULL, &p, rb_len2long(RSTRING_LEN(str)));
     if (!name)
         ossl_raise(eX509NameError, "d2i_X509_NAME");
-    RTYPEDDATA_DATA(self) = name;
+    ossl_initialize_data(self, &ossl_x509name_type, name);
 
     return self;
 }
@@ -167,7 +167,7 @@ ossl_x509name_initialize_copy(VALUE self, VALUE other)
     name_new = X509_NAME_dup(name_other);
     if (!name_new)
         ossl_raise(eX509NameError, "X509_NAME_dup");
-    RTYPEDDATA_DATA(self) = name_new;
+    ossl_initialize_data(self, &ossl_x509name_type, name_new);
 
     return self;
 }

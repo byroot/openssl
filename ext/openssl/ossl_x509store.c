@@ -196,7 +196,7 @@ ossl_x509store_initialize(int argc, VALUE *argv, VALUE self)
     store = X509_STORE_new();
     if (!store)
         ossl_raise(eX509StoreError, "X509_STORE_new");
-    RTYPEDDATA_DATA(self) = store;
+    ossl_initialize_data(self, &ossl_x509store_type, store);
     X509_STORE_set_verify_cb(store, x509store_verify_cb);
     ossl_x509store_set_vfy_cb(self, Qnil);
 
@@ -633,7 +633,7 @@ ossl_x509stctx_initialize(int argc, VALUE *argv, VALUE self)
     ctx = X509_STORE_CTX_new();
     if (!ctx)
         ossl_raise(eX509StoreError, "X509_STORE_CTX_new");
-    RTYPEDDATA_DATA(self) = ctx;
+    ossl_initialize_data(self, &ossl_x509stctx_type, ctx);
 
     GetX509Store(store, x509st);
     if (!NIL_P(cert))

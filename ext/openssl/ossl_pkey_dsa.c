@@ -129,7 +129,7 @@ ossl_dsa_initialize(int argc, VALUE *argv, VALUE self)
         EVP_PKEY_free(pkey);
         rb_raise(ePKeyError, "incorrect pkey type: %s", OBJ_nid2sn(type));
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
     return self;
 
   legacy:
@@ -140,7 +140,7 @@ ossl_dsa_initialize(int argc, VALUE *argv, VALUE self)
         DSA_free(dsa);
         ossl_raise(ePKeyError, "EVP_PKEY_assign_DSA");
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
     return self;
 }
 
@@ -168,7 +168,7 @@ ossl_dsa_initialize_copy(VALUE self, VALUE other)
         DSA_free(dsa_new);
         ossl_raise(ePKeyError, "EVP_PKEY_assign_DSA");
     }
-    RTYPEDDATA_DATA(self) = pkey;
+    ossl_initialize_data(self, &ossl_evp_pkey_type, pkey);
 
     return self;
 }

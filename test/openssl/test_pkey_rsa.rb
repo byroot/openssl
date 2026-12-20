@@ -13,6 +13,20 @@ class OpenSSL::TestPKeyRSA < OpenSSL::PKeyTestCase
     assert_raise(OpenSSL::PKey::PKeyError){ key.private_decrypt("foo") }
   end if !openssl?(3, 0, 0) # Impossible state in OpenSSL 3.0
 
+  def test_initialize_reentrant
+    der = Fixtures.pkey("rsa-1").to_der
+    key = OpenSSL::PKey::RSA.allocate
+    arg = Object.new
+    arg.define_singleton_method(:to_der) {
+      key.__send__(:initialize, der)
+      der
+    }
+    assert_raise_with_message(TypeError, /already initialized/) {
+      key.__send__(:initialize, arg)
+    }
+    assert_equal(der, key.to_der)
+  end
+
   def test_private
     key = Fixtures.pkey("rsa-1")
 

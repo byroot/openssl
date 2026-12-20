@@ -91,14 +91,14 @@ ossl_x509attr_initialize(int argc, VALUE *argv, VALUE self)
         attr = d2i_X509_ATTRIBUTE(NULL, &p, rb_len2long(RSTRING_LEN(oid)));
         if (!attr)
             ossl_raise(eX509AttrError, "d2i_X509_ATTRIBUTE");
-        RTYPEDDATA_DATA(self) = attr;
+        ossl_initialize_data(self, &ossl_x509attr_type, attr);
         return self;
     }
 
     attr = X509_ATTRIBUTE_new();
     if (!attr)
         ossl_raise(eX509AttrError, "X509_ATTRIBUTE_new");
-    RTYPEDDATA_DATA(self) = attr;
+    ossl_initialize_data(self, &ossl_x509attr_type, attr);
 
     rb_funcall(self, rb_intern("oid="), 1, oid);
     rb_funcall(self, rb_intern("value="), 1, value);
@@ -118,7 +118,7 @@ ossl_x509attr_initialize_copy(VALUE self, VALUE other)
     attr_new = X509_ATTRIBUTE_dup(attr_other);
     if (!attr_new)
         ossl_raise(eX509AttrError, "X509_ATTRIBUTE_dup");
-    RTYPEDDATA_DATA(self) = attr_new;
+    ossl_initialize_data(self, &ossl_x509attr_type, attr_new);
 
     return self;
 }

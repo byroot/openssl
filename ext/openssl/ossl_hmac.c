@@ -105,7 +105,7 @@ ossl_hmac_initialize(VALUE self, VALUE key, VALUE digest)
         EVP_PKEY_free(pkey);
         ossl_raise(eHMACError, "EVP_DigestSignInit");
     }
-    RTYPEDDATA_DATA(self) = ctx;
+    ossl_initialize_data(self, &ossl_hmac_type, ctx);
     rb_ivar_set(self, id_md_holder, md_holder);
     /* Decrement reference counter; EVP_MD_CTX still keeps it */
     EVP_PKEY_free(pkey);
@@ -129,7 +129,7 @@ ossl_hmac_copy(VALUE self, VALUE other)
         EVP_MD_CTX_free(ctx1);
         ossl_raise(eHMACError, "EVP_MD_CTX_copy");
     }
-    RTYPEDDATA_DATA(self) = ctx1;
+    ossl_initialize_data(self, &ossl_hmac_type, ctx1);
 
     return self;
 }
