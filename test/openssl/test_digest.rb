@@ -61,6 +61,38 @@ class OpenSSL::TestDigest < OpenSSL::TestCase
     assert_equal(dig1, dig2, "reset")
   end
 
+  def test_initialize_failure_keeps_state
+    begin
+      OpenSSL::Digest.new("MD4")
+      omit "MD4 is available"
+    rescue OpenSSL::Digest::DigestError
+    end
+
+    assert_separately(["-ropenssl"], <<~"end;")
+      d = OpenSSL::Digest.new("SHA256")
+      d.update("abc")
+      assert_raise(OpenSSL::Digest::DigestError) { d.send(:initialize, "MD4") }
+      d.update("x")
+      assert_equal(OpenSSL::Digest.digest("SHA256", "abcx"), d.digest)
+    end;
+  end
+
+  def test_initialize_frozen
+    @d1.update("DATA")
+    @d1.freeze
+    assert_raise(FrozenError) { @d1.send(:initialize, "SHA1") }
+    assert_equal("SHA256", @d1.name)
+    assert_equal(OpenSSL::Digest.digest("SHA256", "DATA"), @d1.digest)
+  end
+
+  def test_initialize_copy_failure
+    assert_separately(["-ropenssl"], <<~"end;")
+      d = OpenSSL::Digest.allocate
+      assert_raise(TypeError) { d.send(:initialize_copy, Object.new) }
+      assert_raise(RuntimeError) { d.digest }
+    end;
+  end
+
   def test_digest_constants
     non_fips_names = %w{MD5}
     names = %w{SHA1 SHA224 SHA256 SHA384 SHA512}

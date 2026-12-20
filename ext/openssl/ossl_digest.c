@@ -151,23 +151,26 @@ static VALUE ossl_digest_update(VALUE, VALUE);
 static VALUE
 ossl_digest_initialize(int argc, VALUE *argv, VALUE self)
 {
-    EVP_MD_CTX *ctx;
+    EVP_MD_CTX *ctx, *old;
     const EVP_MD *md;
     VALUE type, data, md_holder;
 
+    rb_check_frozen(self);
     rb_scan_args(argc, argv, "11", &type, &data);
     md = ossl_evp_md_fetch(type, &md_holder);
     if (!NIL_P(data)) StringValue(data);
 
-    TypedData_Get_Struct(self, EVP_MD_CTX, &ossl_digest_type, ctx);
-    if (!ctx) {
-        RTYPEDDATA_DATA(self) = ctx = EVP_MD_CTX_new();
-        if (!ctx)
-            ossl_raise(eDigestError, "EVP_MD_CTX_new");
+    ctx = EVP_MD_CTX_new();
+    if (!ctx)
+        ossl_raise(eDigestError, "EVP_MD_CTX_new");
+    if (!EVP_DigestInit_ex(ctx, md, NULL)) {
+        EVP_MD_CTX_free(ctx);
+        ossl_raise(eDigestError, "Digest initialization failed");
     }
 
-    if (!EVP_DigestInit_ex(ctx, md, NULL))
-        ossl_raise(eDigestError, "Digest initialization failed");
+    TypedData_Get_Struct(self, EVP_MD_CTX, &ossl_digest_type, old);
+    RTYPEDDATA_DATA(self) = ctx;
+    EVP_MD_CTX_free(old);
     rb_ivar_set(self, id_md_holder, md_holder);
 
     if (!NIL_P(data)) return ossl_digest_update(self, data);
@@ -178,22 +181,23 @@ ossl_digest_initialize(int argc, VALUE *argv, VALUE self)
 static VALUE
 ossl_digest_copy(VALUE self, VALUE other)
 {
-    EVP_MD_CTX *ctx1, *ctx2;
+    EVP_MD_CTX *ctx1, *ctx2, *old;
 
     rb_check_frozen(self);
     if (self == other) return self;
 
-    TypedData_Get_Struct(self, EVP_MD_CTX, &ossl_digest_type, ctx1);
-    if (!ctx1) {
-        RTYPEDDATA_DATA(self) = ctx1 = EVP_MD_CTX_new();
-        if (!ctx1)
-            ossl_raise(eDigestError, "EVP_MD_CTX_new");
-    }
     GetDigest(other, ctx2);
-
+    ctx1 = EVP_MD_CTX_new();
+    if (!ctx1)
+        ossl_raise(eDigestError, "EVP_MD_CTX_new");
     if (!EVP_MD_CTX_copy(ctx1, ctx2)) {
+        EVP_MD_CTX_free(ctx1);
         ossl_raise(eDigestError, NULL);
     }
+
+    TypedData_Get_Struct(self, EVP_MD_CTX, &ossl_digest_type, old);
+    RTYPEDDATA_DATA(self) = ctx1;
+    EVP_MD_CTX_free(old);
     return self;
 }
 
