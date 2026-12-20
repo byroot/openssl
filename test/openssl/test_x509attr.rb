@@ -59,6 +59,21 @@ class OpenSSL::TestX509Attribute < OpenSSL::TestCase
     assert_equal(test_der, attr.to_der)
   end
 
+  def test_value_reentrant
+    assert_separately(["-ropenssl"], <<~"end;")
+      val1 = OpenSSL::ASN1::Set([OpenSSL::ASN1::UTF8String("abc")])
+      val2 = OpenSSL::ASN1::Set([OpenSSL::ASN1::UTF8String("def")])
+      attr = OpenSSL::X509::Attribute.new("challengePassword", val1)
+      expected = val2.to_der
+      val2.define_singleton_method(:to_der) {
+        attr.value = val1
+        super()
+      }
+      attr.value = val2
+      assert_equal(expected, attr.value.to_der)
+    end;
+  end
+
   def test_dup
     val = OpenSSL::ASN1::Set([
       OpenSSL::ASN1::UTF8String("abc123")
