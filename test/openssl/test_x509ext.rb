@@ -87,6 +87,42 @@ class OpenSSL::TestX509Extension < OpenSSL::TestCase
     assert_equal(@basic_constraints.to_der, bc_oid.to_der)
   end
 
+  def test_factory_keeps_certificates_alive
+    assert_separately(["-ropenssl"], <<~"end;")
+      key = OpenSSL::PKey::EC.generate("prime256v1")
+      wm = ObjectSpace::WeakMap.new
+      marker = Object.new
+      ef = Thread.new {
+        cert = OpenSSL::X509::Certificate.new
+        cert.version = 2
+        cert.serial = 1
+        cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=x")
+        cert.public_key = key
+        cert.not_before = Time.now - 10
+        cert.not_after = Time.now + 1000
+        cert.sign(key, "sha256")
+        wm[marker] = cert
+        ef = OpenSSL::X509::ExtensionFactory.new(cert, cert)
+        ef.remove_instance_variable(:@issuer_certificate)
+        ef.remove_instance_variable(:@subject_certificate)
+        ef
+      }.value
+
+      GC.start
+      assert_kind_of(OpenSSL::X509::Certificate, wm[marker])
+      assert_equal("subjectKeyIdentifier", ef.create_ext("subjectKeyIdentifier", "hash").oid)
+    end;
+  end
+
+  def test_factory_dup
+    cert = generate_cert(OpenSSL::X509::Name.parse("/CN=x"), Fixtures.pkey("p256"), 1, nil)
+    ef = OpenSSL::X509::ExtensionFactory.new(cert, cert)
+    ef2 = ef.dup
+    assert_same(cert, ef2.subject_certificate)
+    ext = ef2.create_ext("subjectKeyIdentifier", "hash")
+    assert_equal(ef.create_ext("subjectKeyIdentifier", "hash").to_der, ext.to_der)
+  end
+
   def test_dup
     ext = OpenSSL::X509::Extension.new(@basic_constraints.to_der)
     assert_equal(@basic_constraints.to_der, ext.to_der)
