@@ -117,6 +117,38 @@ class OpenSSL::TestCipher < OpenSSL::TestCase
     }
   end
 
+  def test_initialize_failure
+    begin
+      OpenSSL::Cipher.new("BF-CBC")
+      omit "BF-CBC is available"
+    rescue OpenSSL::Cipher::CipherError
+    end
+
+    assert_separately(["-ropenssl"], <<~"end;")
+      cipher = OpenSSL::Cipher.allocate
+      assert_raise(OpenSSL::Cipher::CipherError) { cipher.__send__(:initialize, "BF-CBC") }
+      assert_raise(RuntimeError) { cipher.name }
+      assert_raise(RuntimeError) { cipher.key_len = 16 }
+    end;
+  end
+
+  def test_initialize_copy_failure
+    begin
+      OpenSSL::Cipher.new("DES3-WRAP").dup
+      omit "DES3-WRAP context can be copied"
+    rescue OpenSSL::Cipher::CipherError
+    end
+
+    assert_separately(["-ropenssl"], <<~"end;")
+      cipher = OpenSSL::Cipher.allocate
+      assert_raise(OpenSSL::Cipher::CipherError) {
+        cipher.__send__(:initialize_copy, OpenSSL::Cipher.new("DES3-WRAP"))
+      }
+      assert_raise(RuntimeError) { cipher.name }
+      assert_raise(RuntimeError) { cipher.key_len = 16 }
+    end;
+  end
+
   def test_aes_ctr
     # NIST SP 800-38A F.5.1
     key = ["2b7e151628aed2a6abf7158809cf4f3c"].pack("H*")

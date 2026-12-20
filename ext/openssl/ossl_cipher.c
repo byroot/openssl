@@ -146,9 +146,14 @@ ossl_cipher_initialize(VALUE self, VALUE str)
 
     ossl_want_uninitialized(self, &ossl_cipher_type);
     cipher = ossl_evp_cipher_fetch(str, &cipher_holder);
-    AllocCipher(self, ctx);
-    if (EVP_CipherInit_ex(ctx, cipher, NULL, NULL, NULL, -1) != 1)
+    ctx = EVP_CIPHER_CTX_new();
+    if (!ctx)
+        ossl_raise(eCipherError, "EVP_CIPHER_CTX_new");
+    if (EVP_CipherInit_ex(ctx, cipher, NULL, NULL, NULL, -1) != 1) {
+        EVP_CIPHER_CTX_free(ctx);
         ossl_raise(eCipherError, "EVP_CipherInit_ex");
+    }
+    ossl_initialize_data(self, &ossl_cipher_type, ctx);
     rb_ivar_set(self, id_cipher_holder, cipher_holder);
 
     return self;
@@ -163,9 +168,14 @@ ossl_cipher_copy(VALUE self, VALUE other)
     ossl_want_uninitialized(self, &ossl_cipher_type);
     GetCipher(other, ctx2);
 
-    AllocCipher(self, ctx1);
-    if (EVP_CIPHER_CTX_copy(ctx1, ctx2) != 1)
-        ossl_raise(eCipherError, NULL);
+    ctx1 = EVP_CIPHER_CTX_new();
+    if (!ctx1)
+        ossl_raise(eCipherError, "EVP_CIPHER_CTX_new");
+    if (EVP_CIPHER_CTX_copy(ctx1, ctx2) != 1) {
+        EVP_CIPHER_CTX_free(ctx1);
+        ossl_raise(eCipherError, "EVP_CIPHER_CTX_copy");
+    }
+    ossl_initialize_data(self, &ossl_cipher_type, ctx1);
 
     return self;
 }
