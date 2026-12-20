@@ -11,6 +11,14 @@ class OpenSSL::TestPKey < OpenSSL::PKeyTestCase
     assert_match %r{type_name=RSA}, rsa.inspect if openssl?(3, 0, 0)
   end
 
+  def test_initialize_copy_other_type
+    rsa = OpenSSL::PKey::RSA.allocate
+    assert_raise(TypeError, RuntimeError) {
+      rsa.send(:initialize_copy, Fixtures.pkey("p256"))
+    }
+    assert_raise(RuntimeError) { rsa.oid }
+  end
+
   def test_s_generate_parameters
     pkey = OpenSSL::PKey.generate_parameters("EC", {
       "ec_paramgen_curve" => "secp384r1",

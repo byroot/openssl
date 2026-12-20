@@ -634,6 +634,8 @@ ossl_pkey_initialize_copy(VALUE self, VALUE other)
     EVP_PKEY *pkey, *pkey_other;
 
     ossl_want_uninitialized(self, &ossl_evp_pkey_type);
+    if (rb_obj_class(self) != rb_obj_class(other))
+        rb_raise(rb_eTypeError, "initialize_copy should take same class object");
     TypedData_Get_Struct(other, EVP_PKEY, &ossl_evp_pkey_type, pkey_other);
     if (pkey_other) {
         pkey = EVP_PKEY_dup(pkey_other);
